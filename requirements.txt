@@ -19,6 +19,7 @@ pylint-django==2.0.14
 pylint-plugin-utils==0.6
 python-dateutil==2.8.1
 pytz==2019.3
+requests>=2.31
 six==1.14.0
 sqlparse==0.4.4
 text-unidecode==1.3
