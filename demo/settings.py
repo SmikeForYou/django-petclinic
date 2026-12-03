@@ -54,6 +54,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'petclinic.metering.middleware.MeteringMiddleware',
 ]
 
 ROOT_URLCONF = 'demo.urls'
@@ -163,3 +164,33 @@ SIMPLE_JWT = {
     'SLIDING_TOKEN_LIFETIME': timedelta(minutes=5),
     'SLIDING_TOKEN_REFRESH_LIFETIME': timedelta(days=1),
 }
+
+# ---------------------------------------------------------------------------
+# SAP Unified Metering integration (HS_MCP_MONTLY_USER_COUNT)
+# ---------------------------------------------------------------------------
+# Explicit production gate. Non-production deployments MUST leave this unset or
+# 'false' so that no metering collection or submission occurs. Setting
+# METERING_PRODUCTION=true is the deployment configuration step that enables
+# counting and SAP Unified Metering submission in a real production environment.
+METERING_PRODUCTION = os.environ.get('METERING_PRODUCTION', 'false').lower() == 'true'
+
+# Technical measure key is used verbatim in SAP Unified Metering payloads.
+METERING_MEASURE_KEY = 'HS_MCP_MONTLY_USER_COUNT'
+
+# Anonymous-visitor server-issued pseudonymous identity cookie.
+METERING_COOKIE_NAME = 'pc_visitor'
+# ~400 days (practical upper bound honored by modern browsers).
+METERING_COOKIE_MAX_AGE = 60 * 60 * 24 * 400
+
+# Salt used when hashing the stable identity before persistence/submission so
+# that neither the database nor the submitted payload contains a reversible
+# user identifier. In production this MUST be set via the environment.
+METERING_IDENTITY_SALT = os.environ.get('METERING_IDENTITY_SALT', '')
+
+# Consumer / product identifiers for the SAP Unified Metering payload. These
+# are non-personal deployment identifiers supplied via the environment.
+METERING_CONSUMER_REGION = os.environ.get('METERING_CONSUMER_REGION', '')
+METERING_CONSUMER_BTP_ENVIRONMENT = os.environ.get('METERING_CONSUMER_BTP_ENVIRONMENT', '')
+METERING_CONSUMER_BTP_SUBACCOUNT = os.environ.get('METERING_CONSUMER_BTP_SUBACCOUNT', '')
+METERING_CONSUMER_BTP_GLOBALACCOUNT = os.environ.get('METERING_CONSUMER_BTP_GLOBALACCOUNT', '')
+METERING_PRODUCT_SERVICE_ID = os.environ.get('METERING_PRODUCT_SERVICE_ID', '')

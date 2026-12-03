@@ -165,3 +165,8 @@ class Visit(models.Model):
             self.date_created = timezone.now()
         self.date_modified = timezone.now()
         return super(Visit, self).save(*args, **kwargs)
+
+
+# Re-export metering models so Django's app registry discovers them under the
+# existing ``petclinic`` AppConfig and the companion migration 0002 is applied.
+from petclinic.metering.models import MonthlyActiveUser  # noqa: E402,F401
